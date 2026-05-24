@@ -7,17 +7,12 @@ const connectionString =
 
 const globalForDb = globalThis as unknown as { _pgClient?: ReturnType<typeof postgres> };
 
-// Serverless-tuned: Vercel functions are short-lived and concurrent.
-// A small `max` per instance, paired with Neon's pooled connection string,
-// keeps us under Neon's connection limits.
-const isServerless = !!process.env.VERCEL;
 const client =
   globalForDb._pgClient ??
   postgres(connectionString, {
-    max: isServerless ? 1 : 5,
-    idle_timeout: isServerless ? 5 : 20,
+    max: 5,
+    idle_timeout: 20,
     connect_timeout: 10,
-    prepare: !isServerless, // PgBouncer (Neon pooled) doesn't support prepared statements
   });
 
 if (process.env.NODE_ENV !== "production") globalForDb._pgClient = client;
